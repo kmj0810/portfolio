@@ -1,0 +1,18 @@
+# Local-only configuration and verification artifacts
+.env
+.env.*
+*.key
+*.pem
+*.pfx
+*.dpapi
+*.sqlite*
+*.db
+*.log
+*.zip
+*.bak
+backups/
+portfolio-comparison/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
