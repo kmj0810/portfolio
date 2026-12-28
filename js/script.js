@@ -1,18 +1,17 @@
 const hero=document.querySelector('#hero'),enter=document.querySelector('#enter'),inside=document.querySelector('#inside');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const aboutBody=document.querySelector('.about-body');
-function revealAbout(){
-  if(!inside.classList.contains('visible'))return;
-  const bounds=aboutBody.getBoundingClientRect();
-  if(bounds.top < innerHeight * .78 && bounds.bottom > 0)aboutBody.classList.add('reveal');
-}
-window.addEventListener('scroll',revealAbout,{passive:true});
-window.addEventListener('resize',revealAbout);
-if('IntersectionObserver' in window){
-  new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))revealAbout()},{threshold:[0,.15,.4]}).observe(aboutBody);
-}
+const door=hero.querySelector('.door');
 let phase='closed';
+let autoScrollPending=window.scrollY===0;
 const autoOpen=setTimeout(openPortfolio,3000);
+
+function cancelAutoScroll(){
+  autoScrollPending=false;
+}
+function scrollToAbout(){
+  aboutBody.scrollIntoView({behavior:reduced.matches?'instant':'smooth',block:'start'});
+}
 function openPortfolio(){
   if(phase!=='closed')return;
   clearTimeout(autoOpen);
@@ -21,14 +20,30 @@ function openPortfolio(){
   inside.classList.add('visible');
   inside.setAttribute('aria-hidden','false');
   document.documentElement.classList.remove('intro-locked');
-  revealAbout();
   enter.setAttribute('aria-label','포트폴리오 본문으로 이동');
+  scheduleReveal();
+  const opening=door.getAnimations?.().find(animation=>animation.transitionProperty==='clip-path');
+  if(opening){
+    opening.finished.then(finishOpening,finishOpening);
+  }else{
+    setTimeout(finishOpening,reduced.matches||!autoScrollPending?0:2000);
+  }
+}
+function finishOpening(){
+  phase='open';
+  if(!autoScrollPending)return;
   setTimeout(()=>{
-    phase='open';
-  },reduced.matches?0:2000);
+    if(!autoScrollPending||window.scrollY!==0||homePage.hidden)return;
+    cancelAutoScroll();
+    scrollToAbout();
+  },500);
+}
+for(const type of ['wheel','touchmove','scroll']){
+  window.addEventListener(type,cancelAutoScroll,{passive:true});
 }
 // A scroll key is also an explicit request to enter. Do not swallow it while opening.
 window.addEventListener('keydown',event=>{
+  if([' ','Spacebar','PageUp','PageDown','ArrowUp','ArrowDown','Home','End'].includes(event.key))cancelAutoScroll();
   if(![' ','Spacebar','PageDown','ArrowDown'].includes(event.key)||event.altKey||event.ctrlKey||event.metaKey)return;
   const target=event.target;
   if(target&&target!==enter&&target.closest&&target.closest('input,textarea,select,button,a,[contenteditable="true"]'))return;
@@ -43,7 +58,7 @@ hero.addEventListener('click',event=>{
 });
 enter.addEventListener('click',()=>{
   if(phase==='closed')openPortfolio();
-  else inside.scrollIntoView({behavior:reduced.matches?'instant':'smooth',block:'start'});
+  else{cancelAutoScroll();scrollToAbout();}
 });
 
 const projectNav=document.querySelector('#project-nav');
@@ -62,6 +77,7 @@ window.addEventListener('resize',syncProjectNav);
 const homePage=document.querySelector('#home-page');
 const projectPage=document.querySelector('#project-page');
 const skillsPage=document.querySelector('#skills-page'),skillsNav=document.querySelector('#skills-nav');
+const skillScreens=skillsPage.querySelectorAll('.skill-final');
 const contactPage=document.querySelector('#contact-page'),contactNav=document.querySelector('#contact-nav');
 
 // Measure the actual headline and contact details, so the line never relies on
@@ -90,13 +106,72 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layoutContactL
 const projectRouteIds=new Set(projectSections.map(section=>section.id));
 let activeRoute='home',homeScroll=0;
 if('scrollRestoration' in history)history.scrollRestoration='manual';
+// Start projects at the viewport edge. About and Contact require more visible content.
+const nav=inside.querySelector('.nav');
+const targets=[
+  ...projectSections.map(section=>({section,anchor:section,className:'reveal',immediate:true,atEdge:true})),
+  ...projectSections.map(section=>{
+    const point=section.querySelector('.p-key-point');
+    return {section:point,anchor:point,className:'reveal',immediate:true};
+  }),
+  {section:aboutBody,anchor:aboutBody.querySelector('.about-title'),className:'reveal'},
+  {section:contactPage,anchor:contactLine,className:'contact-entered'}
+];
+function isVisible(anchor,atEdge=false,viewportFraction=.25){
+  const rect=anchor.getBoundingClientRect();
+  const top=Math.max(0,nav.getBoundingClientRect().bottom);
+  const visible=Math.min(rect.bottom,innerHeight)-Math.max(rect.top,top);
+  const threshold=Math.min(rect.height*.6,(innerHeight-top)*viewportFraction);
+  return rect.height>0 && visible>0 && (atEdge || visible>=threshold);
+}
+function readyToReveal(target){
+  return !document.hidden && !reduced.matches && isVisible(target.anchor,target.atEdge)
+    && (target.section!==contactPage || isVisible(contactLinks));
+}
+function updateSkillScreens(){
+  for(const screen of skillScreens){
+    const entered=!document.hidden && !reduced.matches && isVisible(screen,false,.6);
+    screen.classList.toggle('reveal',entered);
+  }
+}
+let revealFrame=0;
+function scheduleReveal(){
+  if(revealFrame||!inside.classList.contains('motion'))return;
+  revealFrame=requestAnimationFrame(()=>{
+    revealFrame=0;
+    updateSkillScreens();
+    for(const target of targets){
+      if(target.section.classList.contains(target.className))continue;
+      if(!readyToReveal(target)){
+        clearTimeout(target.timer);
+        target.timer=null;
+      }else if(target.immediate){
+        target.section.classList.add(target.className);
+      }else if(!target.timer){
+        target.timer=setTimeout(()=>{
+          target.timer=null;
+          if(readyToReveal(target))target.section.classList.add(target.className);
+        },300);
+      }
+    }
+  });
+}
+if(window.CSS && CSS.supports('animation-name','reveal-up')){
+  inside.classList.add('motion');
+  window.addEventListener('scroll',scheduleReveal,{passive:true});
+  window.addEventListener('resize',scheduleReveal);
+  document.addEventListener('visibilitychange',scheduleReveal);
+  if(reduced.addEventListener)reduced.addEventListener('change',scheduleReveal);
+  if(document.fonts)document.fonts.ready.then(scheduleReveal);
+}
 function routeTo(hash,{initial=false}={}){
+  if(!initial||hash)cancelAutoScroll();
+  scheduleReveal();
   const id=hash.replace(/^#/,'');
   const isProject=projectRouteIds.has(id);
   const wasProject=activeRoute!=='home';
   const isSkills=id==='skills'||id==='tech-stack';
   const isContact=id==='contact';
-  const enteringContact=isContact&&activeRoute!=='contact';
   if(!isContact)contactPage.classList.remove('contact-entered');
   document.body.classList.toggle('contact-route',isContact);
   document.body.classList.toggle('skills-route',isSkills);
@@ -108,7 +183,6 @@ function routeTo(hash,{initial=false}={}){
     document.body.classList.add('project-route');document.title='CONTACT | 권문정';
     skillsNav.removeAttribute('aria-current');window.scrollTo({top:0,behavior:'instant'});
     layoutContactLine();
-    if(enteringContact)contactPage.classList.add('contact-entered');
     syncProjectNav();return;
   }
   if((isProject||isSkills)&&!wasProject)homeScroll=window.scrollY;
@@ -122,7 +196,6 @@ function routeTo(hash,{initial=false}={}){
     syncProjectNav(); return;
   }
   skillsNav.removeAttribute('aria-current');
-  if(isProject && !wasProject)homeScroll=window.scrollY;
   if(isProject){
     openPortfolio();
     activeRoute='projects';
@@ -149,7 +222,6 @@ function routeTo(hash,{initial=false}={}){
   }else if(initial){
     window.scrollTo({top:0,behavior:'instant'});
   }
-  revealAbout();
   syncProjectNav();
 }
 // Use history navigation so Back/Forward are supported, within a portable HTML file.
