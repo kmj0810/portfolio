@@ -714,7 +714,7 @@ body.skills-route .nav{border-bottom-color:#45606f}
     animation:project-rise .35s .15s var(--ease) both;
   }
   .motion .p-key-point:not(.reveal)::before{transform:scaleX(0)}
-  .motion .p-key-point.reveal::before{animation:reveal-horizontal .3s .5s ease-out both}
+  .motion .p-key-point.reveal::before{animation:reveal-horizontal .3s .3s ease-out both}
 
   .motion #contact-page:not(.contact-entered) .contact-line::before{transform:scaleX(0)}
   .motion #contact-page:not(.contact-entered) .contact-line::after{transform:scaleY(0)}
