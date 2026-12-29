@@ -108,6 +108,39 @@ let activeRoute='home',homeScroll=0;
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 // Start projects at the viewport edge. About and Contact require more visible content.
 const nav=inside.querySelector('.nav');
+
+// In KakaoTalk the visible area can differ from the CSS viewport.
+function trackInAppViewport(){
+  if(!/KAKAOTALK/i.test(navigator.userAgent))return;
+  const mobile=matchMedia('(max-width:700px)');
+  const viewport=window.visualViewport;
+  const root=document.documentElement;
+  const probe=document.createElement('div');
+  probe.style.cssText='position:fixed;top:0;width:0;height:100dvh;visibility:hidden;pointer-events:none';
+  document.body.append(probe);
+
+  function update(){
+    if(!mobile.matches){
+      root.style.removeProperty('--mobile-vh');
+      root.style.removeProperty('--viewport-inset');
+      return;
+    }
+    if(viewport && viewport.scale!==1)return;
+    const height=viewport?.height || innerHeight;
+    if(height<=0)return;
+    const cssHeight=probe.getBoundingClientRect().height;
+    const inset=Math.max(0,root.clientHeight-height);
+    if(Math.abs(cssHeight-height)>1)root.style.setProperty('--mobile-vh',height/100+'px');
+    else root.style.removeProperty('--mobile-vh');
+    if(inset>1)root.style.setProperty('--viewport-inset',inset+'px');
+    else root.style.removeProperty('--viewport-inset');
+  }
+  update();
+  window.addEventListener('resize',update);
+  window.addEventListener('pageshow',update);
+  viewport?.addEventListener('resize',update);
+}
+trackInAppViewport();
 const targets=[
   ...projectSections.map(section=>({section,anchor:section,className:'reveal',immediate:true,atEdge:true})),
   ...projectSections.map(section=>{
