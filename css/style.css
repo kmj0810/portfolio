@@ -342,8 +342,9 @@ h1{font-size:clamp(29px,4vw,70px);letter-spacing:-.065em;line-height:1.2;margin:
 .p-footer .p-key-point p{line-height:1.6}
 .p-footer h3{margin:0 0 6px;color:var(--accent);font-size:17px;font-weight:750;line-height:1.2}
 .p-footer p{margin:0;font-size:16px;line-height:1.4;letter-spacing:-.025em;word-break:keep-all;overflow-wrap:anywhere}
-.p-github{white-space:nowrap;color:var(--accent);font-weight:700;text-decoration:none;font-size:16px}
-.p-github:hover{text-decoration:underline}
+.p-links{display:inline-flex;flex-wrap:wrap;gap:8px 16px}
+.p-github,.p-demo{white-space:nowrap;color:var(--accent);font-weight:700;text-decoration:none;font-size:16px}
+.p-github:hover,.p-demo:hover{text-decoration:underline}
 .gem-scope{text-align:center;color:var(--night);font-weight:650;font-size:16px;display:flex;align-items:center;gap:16px}
 .gem-scope::before,.gem-scope::after{content:"";height:1px;background:#8eb7cc;flex:1}
 
@@ -362,7 +363,7 @@ h1{font-size:clamp(29px,4vw,70px);letter-spacing:-.065em;line-height:1.2;margin:
   .p-key-point{padding:14px 16px}
   .p-label,.p-footer .p-key-point h3{font-size:15px}
   .p-title-row h2{font-size:clamp(25px,7.2vw,34px)}
-  .p-description,.p-contribution ul,.p-footer p,.p-github{font-size:15px}
+  .p-description,.p-contribution ul,.p-footer p,.p-github,.p-demo{font-size:15px}
   .p-footer{margin-top:20px;gap:16px}
   .p-tech{padding-top:16px}
   .p-kind{font-size:14px}
@@ -422,26 +423,144 @@ body.contact-route .nav-items a[aria-current="location"]{border-bottom-color:#a2
 #skills-page{--skill-blue:#377e99;--skill-pale:#e0eff5;--skill-line:#a3bac6}
 .skill-final{min-height:calc(100dvh - var(--nav-h));padding:clamp(22px,4.6dvh,45px) 2.2% clamp(20px,3.2dvh,34px);display:flex;flex-direction:column;gap:clamp(12px,2dvh,23px);scroll-margin-top:var(--nav-h)}
 .skill-final h2,.skill-final p,.skill-final h3{margin:0}
-.skill-final-title{border-left:clamp(4px,.46vw,8px) solid var(--skill-blue);padding-left:clamp(14px,1.55vw,24px);margin-left:.9%;margin-bottom:clamp(6px,1.8dvh,20px)}
-.skill-final-title h2{font-size:clamp(26px,min(3vw,5dvh),46px);font-weight:800;line-height:1.1}
-.skill-final-title p{font-size:clamp(15px,min(1.8vw,3dvh),28px);line-height:1.5}
-.skill-grid-final{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) auto;flex:1;border-top:1px solid var(--skill-line);border-bottom:1px solid var(--skill-line)}
-.skill-data{margin-block:10px;background:var(--skill-pale);border-right:1px solid var(--skill-line);padding:clamp(22px,2.4vw,43px);display:flex;flex-direction:column;justify-content:center;min-width:0}
-.skill-right{min-width:0;display:grid;grid-template-rows:1fr 1fr}
-.skill-ai{padding:clamp(18px,2.4vw,40px);border-bottom:1px solid var(--skill-line);display:flex;flex-direction:column;justify-content:center;min-width:0}
-.skill-pair{display:grid;grid-template-columns:1.1fr .9fr;min-width:0}
-.skill-pair article{min-width:0;padding:clamp(14px,2.2vw,36px);display:flex;flex-direction:column;justify-content:center}
-.skill-pair article+article{border-left:1px solid var(--skill-line)}
-.skill-final h3.skill-category-final{font-size:clamp(17px,min(2vw,3.1dvh),31px);font-weight:750;color:var(--skill-blue);letter-spacing:-.04em;line-height:1.2;margin-bottom:clamp(12px,2.7dvh,26px)}
-.skill-category-final::after{content:"";display:block;border-bottom:2px solid var(--skill-blue);width:clamp(30px,4.5vw,75px);margin-top:clamp(6px,1.1dvh,12px)}
-.skill-data .sql{font-size:clamp(48px,min(7.2vw,12.1dvh),118px);line-height:1.02;font-weight:800;letter-spacing:-.045em;margin:0 0 clamp(6px,.8dvh,12px)}
-.skill-data .data-tech{font-size:clamp(24px,min(3.75vw,6.1dvh),60px);font-weight:700;line-height:1.3;letter-spacing:-.045em;overflow-wrap:anywhere}
-.skill-data .data-caption{font-size:clamp(16px,min(1.8vw,2.9dvh),28px);margin-top:clamp(17px,4dvh,45px)}
-.skill-ai .skill-tech{font-size:clamp(24px,min(3.4vw,5.6dvh),54px);line-height:1.28;font-weight:700;letter-spacing:-.045em;overflow-wrap:anywhere}
-.skill-pair .skill-tech{font-size:clamp(16px,min(2.16vw,3.6dvh),36px);font-weight:650;line-height:1.32;letter-spacing:-.035em;overflow-wrap:anywhere}
-.skill-tools{grid-column:1/-1;border-top:1px solid var(--skill-line);padding:clamp(18px,3dvh,30px) 1.7%;display:grid;grid-template-columns:25% 1fr;gap:3%;align-items:center}
-.skill-tools .skill-category-final{margin:0!important}
-.skill-tools .skill-tech{border-left:1px solid var(--skill-line);padding-left:3%;font-size:clamp(18px,min(2.25vw,3.8dvh),37px);line-height:1.45;font-weight:600;overflow-wrap:anywhere}
+#skills{
+  --unit:min(1vw,1.78dvh);
+  --ink:#101b27;
+  --teal:#216579;
+  --rule:#b3c0c6;
+  padding:0;
+  gap:0;
+  color:var(--ink);
+  background:#fcfcfc;
+  word-break:keep-all;
+  overflow-wrap:anywhere;
+}
+.skill-final-title{
+  display:flex;
+  align-items:center;
+  gap:2.2vw;
+  padding:0 2.75vw;
+  min-height:calc(8.9 * var(--unit));
+}
+.skill-final-title h2{
+  font-size:calc(6.1 * var(--unit));
+  width:calc(18.6 * var(--unit));
+  white-space:nowrap;
+  transform:scaleX(.81);
+  transform-origin:left;
+  font-weight:900;
+  line-height:1.05;
+  letter-spacing:-.045em;
+}
+.skill-final-title p{
+  font-size:max(16px,calc(1.7 * var(--unit)));
+  border-left:2px solid #9aabb4;
+  padding-left:2vw;
+  line-height:1.7;
+}
+.skill-grid-final{
+  display:grid;
+  flex:1;
+  grid-template-columns:43.4% 1fr;
+  grid-template-rows:1fr auto;
+}
+.skill-grid-final article{
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  padding:calc(1.1 * var(--unit)) 2.3vw;
+}
+.skill-grid-final .skill-data{
+  background:#d8ebf3;
+  border-right:1px solid var(--rule);
+  padding-inline:2.75vw;
+}
+.skill-right{display:grid;grid-template-rows:1fr 1fr;min-width:0}
+.skill-grid-final .skill-backend{padding-inline:2.95vw;border-top:1px solid var(--rule)}
+.skill-pair{display:grid;grid-template-columns:50.4% 1fr;border-top:1px solid var(--rule)}
+.skill-pair article+article{border-left:1px solid var(--rule)}
+.skill-grid-final .skill-ai{justify-content:flex-start;padding-top:calc(1.5 * var(--unit))}
+.skill-category-final{
+  font-size:calc(2.64 * var(--unit));
+  letter-spacing:-.055em;
+  line-height:1.15;
+  font-weight:800;
+}
+.skill-category-final::before{
+  content:"";
+  display:block;
+  width:calc(3.5 * var(--unit));
+  height:calc(.35 * var(--unit));
+  background:#34798c;
+  margin-bottom:calc(.75 * var(--unit));
+  transform-origin:left;
+}
+.skill-data .skill-category-final{font-size:calc(3.85 * var(--unit));letter-spacing:-.025em}
+.skill-data .skill-category-final::before{
+  width:calc(5 * var(--unit));
+  height:calc(.6 * var(--unit));
+  margin-bottom:calc(1.75 * var(--unit));
+}
+.skill-use{margin-top:calc(.8 * var(--unit))}
+.skill-use p,.skill-tools p{
+  color:#24272a;
+  font-size:max(14px,calc(1.45 * var(--unit)));
+  line-height:1.35;
+  letter-spacing:-.035em;
+}
+.skill-use .skill-tech{
+  color:var(--teal);
+  font-size:max(16px,calc(1.84 * var(--unit)));
+  font-weight:750;
+  letter-spacing:-.035em;
+  line-height:1.25;
+}
+.skill-data .skill-use{margin-top:calc(2.65 * var(--unit))}
+.skill-data .skill-use+.skill-use{margin-top:calc(3.45 * var(--unit))}
+.skill-data .skill-tech{font-size:calc(2.75 * var(--unit))}
+.skill-data .skill-use p+p{font-size:calc(1.92 * var(--unit));margin-top:calc(.55 * var(--unit))}
+.skill-ai .skill-use{margin-top:calc(1.5 * var(--unit))}
+.skill-ai .skill-use p+p{margin-top:calc(.65 * var(--unit));font-size:max(14px,calc(1.39 * var(--unit)));letter-spacing:-.055em}
+.skill-tools{
+  grid-column:1/-1;
+  display:grid;
+  grid-template-columns:54.4% 1fr;
+  min-height:calc(7.9 * var(--unit));
+  border-top:1px solid var(--rule);
+}
+.skill-tools article{flex-direction:row;align-items:baseline;justify-content:flex-start;padding-inline:2.75vw;gap:1.65vw;align-self:center}
+.skill-tools .skill-category-final{font-size:max(18px,calc(2.06 * var(--unit)));white-space:nowrap}
+.skill-tools .skill-category-final::before{width:2.85vw;height:max(3px,calc(.3 * var(--unit)))}
+.skill-tools p{border-left:2px solid #9aabb4;padding-left:1.5vw;font-size:max(15px,calc(1.5 * var(--unit)))}
+@media(max-width:950px){
+  #skills{height:auto;min-height:calc(100dvh - var(--nav-h))}
+  .skill-final-title{padding:20px 5%;gap:16px}
+  .skill-final-title h2{font-size:clamp(36px,9vw,58px);width:auto;transform:none}
+  .skill-final-title p{font-size:clamp(14px,3.7vw,19px);padding-left:14px;line-height:1.4}
+  .skill-grid-final{grid-template-columns:1fr;grid-template-rows:auto}
+  .skill-grid-final article,.skill-grid-final .skill-data,.skill-grid-final .skill-backend,.skill-grid-final .skill-ai{padding:18px 5vw;border-right:0}
+  .skill-right{grid-template-rows:auto auto}
+  .skill-category-final,.skill-data .skill-category-final{font-size:clamp(22px,5.6vw,30px)}
+  .skill-category-final::before,.skill-data .skill-category-final::before{width:36px;height:4px;margin-bottom:8px}
+  .skill-use,.skill-data .skill-use,.skill-data .skill-use+.skill-use,.skill-ai .skill-use{margin-top:12px}
+  .skill-use .skill-tech,.skill-data .skill-tech{font-size:clamp(17px,4.7vw,23px);margin-top:0}
+  .skill-use p,.skill-data .skill-use p+p,.skill-ai .skill-use p+p,.skill-tools p{font-size:clamp(15px,3.9vw,18px);margin-top:4px}
+  .skill-ai .skill-use p+p{letter-spacing:-.035em}
+  .skill-tools{grid-template-columns:1fr}
+  .skill-tools article{flex-direction:column;gap:4px;align-self:stretch}
+  .skill-tools article+article{border-top:1px solid var(--rule)}
+  .skill-tools .skill-category-final{font-size:20px}
+  .skill-tools .skill-category-final::before{width:30px}
+  .skill-tools p{border:0;padding:0;font-size:clamp(16px,4.1vw,19px)}
+}
+@media(max-width:700px){
+  #skills{min-height:var(--page-height)}
+  .skill-final-title{gap:12px}
+  .skill-final-title p{padding-left:12px;word-break:keep-all}
+  .skill-pair{grid-template-columns:1fr}
+  .skill-pair article+article{border-left:0;border-top:1px solid var(--rule)}
+}
 .skill-transfer{padding-inline:3.3%;gap:clamp(20px,4.2dvh,40px)}
 .transfer-title p{font-weight:750;font-size:clamp(17px,min(2vw,3.3dvh),32px);color:#377e99;margin-bottom:clamp(8px,1.6dvh,15px)}
 .transfer-title h2{font-weight:800;font-size:clamp(30px,min(4.7vw,8dvh),76px);letter-spacing:-.05em;line-height:1.15;word-break:keep-all}
@@ -477,25 +596,6 @@ body.contact-route .nav-items a[aria-current="location"]{border-bottom-color:#a2
    padding:clamp(10px,5 * var(--mobile-vh) - 20px,24px) 5%;
    gap:clamp(10px,2 * var(--mobile-vh),20px);
  }
- .skill-final-title{margin:0;padding-left:12px}
- .skill-final-title h2{font-size:clamp(22px,6.4vw,30px)}
- .skill-final-title p{font-size:14px}
- .skill-grid-final{grid-template-columns:1fr;grid-template-rows:auto auto auto}
- .skill-data{border-right:0;margin:0;padding:clamp(10px,5 * var(--mobile-vh) - 22px,24px) 5%}
- .skill-right{grid-template-rows:auto auto}
- .skill-ai,.skill-pair article,.skill-tools{padding:clamp(8px,5 * var(--mobile-vh) - 24px,20px) 0}
- .skill-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
- .skill-pair article:first-child{padding-right:8px}
- .skill-pair article+article{padding-left:10px}
- .skill-tools{grid-template-columns:1fr;gap:clamp(4px,var(--mobile-vh),8px)}
- .skill-tools .skill-tech{border-left:0;padding-left:0;font-size:clamp(14px,3.9vw,18px)}
- .skill-data .sql{font-size:clamp(36px,min(12vw,6.8 * var(--mobile-vh)),56px)}
- .skill-data .data-tech{font-size:clamp(20px,5.6vw,28px)}
- .skill-data .data-caption{font-size:15px;margin-top:clamp(7px,3 * var(--mobile-vh) - 12px,16px)}
- .skill-ai .skill-tech{font-size:clamp(18px,5vw,25px)}
- .skill-final h3.skill-category-final{font-size:clamp(16px,4.4vw,20px);margin-bottom:clamp(5px,var(--mobile-vh),8px)}
- .skill-category-final::after{margin-top:5px}
- .skill-pair .skill-tech{font-size:clamp(14px,3.85vw,18px)}
  .transfer-title h2{font-size:clamp(23px,7vw,40px)}
  .transfer-title p{margin-bottom:6px}
  .transfer-grid{grid-template-columns:52% 48%;grid-template-rows:auto repeat(3,minmax(min-content,1fr))}
@@ -516,7 +616,7 @@ body.contact-route .nav-items a[aria-current="location"]{border-bottom-color:#a2
  .contact-label{font-size:15px;margin-bottom:15px}
  .contact-footer{font-size:12px;gap:12px;flex-wrap:wrap}
 }
-@media(min-width:701px) and (max-height:650px){.contact-content{min-height:350px}.contact-screen{padding-top:14px}.skill-final{padding-top:20px}.skill-data{padding:18px}.skill-ai,.skill-pair article{padding:15px}}
+@media(min-width:701px) and (max-height:650px){.contact-content{min-height:350px}.contact-screen{padding-top:14px}.skill-final{padding-top:20px}}
 
 
 /* Revision: compact shared header, uninterrupted project scroll, viewport-fitted skills. */
@@ -557,23 +657,6 @@ body.contact-route .nav-items a[aria-current="location"]{border-bottom-color:#a2
 }
 @media(min-width:701px) and (min-height:580px){
  .skill-final{height:calc(100dvh - var(--nav-h));min-height:0;padding:clamp(12px,2.1dvh,22px) 2.2% clamp(12px,2.1dvh,22px);gap:clamp(8px,1.2dvh,13px)}
- .skill-final-title{margin-bottom:0;padding-left:clamp(9px,1.2vw,18px)}
- .skill-final-title h2{font-size:clamp(23px,min(2.7vw,4.6dvh),43px)}
- .skill-final-title p{font-size:clamp(14px,min(1.65vw,2.65dvh),25px);line-height:1.35}
- .skill-grid-final{min-height:0;grid-template-rows:minmax(0,1fr) auto}
- .skill-data{margin-block:6px;padding:clamp(11px,2.65dvh,27px) clamp(15px,2.25vw,34px)}
- .skill-right{min-height:0;grid-template-rows:1fr 1fr}
- .skill-ai,.skill-pair article{padding:clamp(10px,1.8dvh,19px) clamp(11px,2vw,30px)}
- .skill-pair{min-height:0}
- .skill-final h3.skill-category-final{font-size:clamp(15px,min(1.8vw,2.8dvh),28px);margin-bottom:clamp(8px,1.5dvh,15px)}
- .skill-category-final::after{margin-top:clamp(4px,.8dvh,8px)}
- .skill-data .sql{font-size:clamp(38px,min(6.9vw,10.35dvh),100px);line-height:1.02}
- .skill-data .data-tech{font-size:clamp(20px,min(3.5vw,5.25dvh),52px);line-height:1.25}
- .skill-data .data-caption{font-size:clamp(14px,min(1.65vw,2.7dvh),25px);margin-top:clamp(10px,2.3dvh,23px)}
- .skill-ai .skill-tech{font-size:clamp(19px,min(3.25vw,5dvh),49px);line-height:1.23}
- .skill-pair .skill-tech{font-size:clamp(14px,min(2.02vw,3.05dvh),31px);line-height:1.32}
- .skill-tools{padding:clamp(8px,1.6dvh,17px) 1.7%;gap:3%}
- .skill-tools .skill-tech{font-size:clamp(15px,min(2.05vw,3.15dvh),31px);line-height:1.4}
  .skill-transfer{padding-inline:3.3%;gap:clamp(12px,2.8dvh,29px)}
  .transfer-title p{font-size:clamp(15px,min(1.8vw,2.8dvh),27px);margin-bottom:clamp(4px,.9dvh,9px)}
  .transfer-title h2{font-size:clamp(26px,min(4.3vw,6.8dvh),66px)}
@@ -649,28 +732,22 @@ body.skills-route .nav{border-bottom-color:#45606f}
 
 @media(prefers-reduced-motion:no-preference){
   /* Keep the existing borders in the layout while their lines expand. */
-  #skills.reveal :is(.skill-grid-final,.skill-ai,.skill-tools){
+  #skills.reveal :is(.skill-backend,.skill-pair,.skill-tools){
     position:relative;
-    border-block-color:transparent;
+    border-top-color:transparent;
   }
-  #skills.reveal .skill-grid-final::before,
-  #skills.reveal .skill-grid-final::after,
-  #skills.reveal .skill-ai::after,
-  #skills.reveal .skill-tools::before{
+  #skills.reveal :is(.skill-backend,.skill-pair,.skill-tools)::before{
     content:"";
     position:absolute;
     inset-inline:0;
+    top:-1px;
     height:1px;
-    background:var(--skill-line);
+    background:var(--rule);
     transform-origin:left;
     animation:reveal-horizontal .2s ease-out both;
   }
-  #skills.reveal .skill-grid-final::before,
-  #skills.reveal .skill-tools::before{top:-1px}
-  #skills.reveal .skill-grid-final::after,
-  #skills.reveal .skill-ai::after{bottom:-1px}
   #skills.reveal .skill-category-final{animation:skill-heading-in .2s .2s ease-out both}
-  #skills.reveal .skill-category-final::after{
+  #skills.reveal .skill-category-final::before{
     transform-origin:left;
     animation:reveal-horizontal .2s .2s ease-out both;
   }
@@ -684,9 +761,7 @@ body.skills-route .nav{border-bottom-color:#45606f}
   #skills .skill-grid-final p span:nth-of-type(4){--step:3}
   #skills .skill-grid-final p span:nth-of-type(5){--step:4}
   #skills .skill-grid-final p span:nth-of-type(6){--step:5}
-  #skills .skill-grid-final p span:nth-of-type(7){--step:6}
-  #skills .data-tech{--offset:1}
-  #skills .data-caption{--offset:5}
+  #skills .skill-use+.skill-use{--offset:3}
 
   #tech-stack.reveal .transfer-source::after{
     transform-origin:left;
